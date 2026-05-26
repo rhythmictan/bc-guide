@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Body Combat 零基础入门指南</title>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --card: #1a1a24;
+      --card2: #22222f;
+      --accent: #e8ff00;
+      --accent2: #ff4d6d;
+      --accent3: #00d4ff;
+      --text: #f0f0f0;
+      --muted: #888;
+      --border: #2e2e3e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+      line-height: 1.6;
+      padding-bottom: 40px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1a0a2e 0%, #0f1a2e 50%, #0f0f13 100%);
+      padding: 48px 20px 36px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -40px; left: 50%;
+      transform: translateX(-50%);
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(232,255,0,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #000;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    /* Nav tabs */
+    .nav-tabs {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 16px 16px 0;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 100;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 8px 16px 12px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Sections */
+    .section { display: none; padding: 20px 16px; }
+    .section.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .card-body {
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    /* Section title */
+    .sec-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-title .dot {
+      width: 8px; height: 24px;
+      background: var(--accent);
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    /* Intro section */
+    .intro-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .tag {
+      background: rgba(232,255,0,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(232,255,0,0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tag.red {
+      background: rgba(255,77,109,0.1);
+      color: var(--accent2);
+      border-color: rgba(255,77,109,0.2);
+    }
+    .tag.blue {
+      background: rgba(0,212,255,0.1);
+      color: var(--accent3);
+      border-color: rgba(0,212,255,0.2);
+    }
+
+    /* Track list */
+    .track-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .track-item:last-child { border-bottom: none; }
+    .track-num {
+      flex-shrink: 0;
+      width: 32px; height: 32px;
+      background: var(--card2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .track-info { flex: 1; }
+    .track-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .track-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .track-badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .badge-warm { background: rgba(255,160,0,0.15); color: #ffa000; }
+    .badge-combat { background: rgba(255,77,109,0.15); color: var(--accent2); }
+    .badge-power { background: rgba(232,255,0,0.15); color: var(--accent); }
+    .badge-muay { background: rgba(0,212,255,0.15); color: var(--accent3); }
+    .badge-core { background: rgba(150,100,255,0.15); color: #a78bfa; }
+    .badge-cool { background: rgba(100,200,100,0.15); color: #6ee7b7; }
+
+    /* Moves section */
+    .move-category {
+      margin-bottom: 24px;
+    }
+    .cat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .cat-icon {
+      font-size: 20px;
+    }
+    .cat-name {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .move-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .move-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .move-card:nth-child(odd):last-child {
+      grid-column: 1 / -1;
+    }
+    .move-video-area {
+      background: var(--card2);
+      height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .move-video-area:hover { background: #2a2a3a; }
+    .play-icon {
+      width: 36px; height: 36px;
+      background: rgba(232,255,0,0.15);
+      border: 1px solid rgba(232,255,0,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .video-hint {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      padding: 0 8px;
+    }
+    .move-info { padding: 10px; }
+    .move-name {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .move-tip {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .move-key {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(232,255,0,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(232,255,0,0.2);
+    }
+
+    /* Tasks section */
+    .task-block {
+      margin-bottom: 16px;
+    }
+    .task-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px 12px 0 0;
+      padding: 14px 16px;
+    }
+    .task-num-badge {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .n1 { background: rgba(232,255,0,0.2); color: var(--accent); }
+    .n2 { background: rgba(0,212,255,0.2); color: var(--accent3); }
+    .n3 { background: rgba(255,77,109,0.2); color: var(--accent2); }
+    .task-header-text { flex: 1; }
+    .task-header-title { font-size: 14px; font-weight: 700; }
+    .task-header-sub { font-size: 12px; color: var(--muted); }
+    .task-items {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 4px 0;
+    }
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .task-item:last-child { border-bottom: none; }
+    .checkbox {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .checkbox.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .checkbox.checked::after {
+      content: '✓';
+      color: #000;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .task-text { flex: 1; font-size: 13px; color: #ccc; }
+    .task-text strong { color: var(--text); }
+
+    /* Errors section */
+    .error-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 14px;
+    }
+    .error-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .error-content { flex: 1; }
+    .error-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-bottom: 6px;
+    }
+    .error-desc { font-size: 13px; color: #ccc; margin-bottom: 8px; }
+    .error-fix {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: rgba(0,212,255,0.06);
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .fix-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent3);
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+    .fix-text { font-size: 12px; color: #ccc; }
+
+    /* Resources */
+    .resource-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s;
+    }
+    .resource-item:hover { border-color: var(--accent); }
+    .res-platform {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .bili { background: rgba(0,160,220,0.15); }
+    .xhs { background: rgba(255,50,50,0.15); }
+    .lm { background: rgba(232,255,0,0.15); }
+    .res-info { flex: 1; }
+    .res-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .res-keyword { font-size: 12px; color: var(--muted); }
+    .res-arrow { color: var(--muted); font-size: 16px; }
+
+    .tip-box {
+      background: rgba(232,255,0,0.05);
+      border: 1px solid rgba(232,255,0,0.15);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 16px;
+    }
+    .tip-box-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .tip-box p { font-size: 13px; color: #ccc; line-height: 1.7; }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin: 16px 0 8px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    @media (max-width: 375px) {
+      .hero h1 { font-size: 26px; }
+      .move-grid { grid-template-columns: 1fr; }
+      .move-card:nth-child(odd):last-child { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-tag">Les Mills</div>
+  <h1>Body<span>Combat</span><br>零基础入门指南</h1>
+  <p>格斗 × 有氧 × 力量，一节课燃烧 500+ 千卡</p>
+</div>
+
+<!-- Nav -->
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('intro', this)">课程介绍</button>
+  <button class="tab-btn" onclick="switchTab('tracks', this)">曲目结构</button>
+  <button class="tab-btn" onclick="switchTab('moves', this)">基础动作</button>
+  <button class="tab-btn" onclick="switchTab('tasks', this)">学习任务</button>
+  <button class="tab-btn" onclick="switchTab('errors', this)">避坑指南</button>
+  <button class="tab-btn" onclick="switchTab('resources', this)">学习资源</button>
+</div>
+
+<!-- ===== 1. 课程介绍 ===== -->
+<div id="intro" class="section active">
+  <p class="sec-title"><span class="dot"></span>什么是 Body Combat？</p>
+
+  <div class="intro-stats">
+    <div class="stat-card">
+      <div class="stat-num">55</div>
+      <div class="stat-label">分钟 / 节</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">500+</div>
+      <div class="stat-label">千卡消耗</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">10</div>
+      <div class="stat-label">个曲目段落</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">6</div>
+      <div class="stat-label">种格斗风格</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">课程简介</div>
+    <div class="card-body">
+      Body Combat（BC）是由 Les Mills 出品的格斗有氧团课，融合了<strong>空手道、拳击、泰拳、太极、功夫</strong>等多种格斗元素。全程站立，无需任何格斗基础，随着音乐出拳踢腿，既能高效燃脂，又超解压。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">适合哪些人？</div>
+    <div class="card-body">
+      <div class="tag-list">
+        <span class="tag">✅ 完全零基础</span>
+        <span class="tag">✅ 想高效燃脂</span>
+        <span class="tag">✅ 喜欢节奏感</span>
+        <span class="tag">✅ 想减压发泄</span>
+        <span class="tag red">⚠️ 膝关节不好慎选</span>
+        <span class="tag red">⚠️ 腰椎问题慎选</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">上课前要准备什么？</div>
+    <div class="card-body">
+      <div class="tag-list">
+        <span class="tag blue">👟 运动鞋（抓地力好）</span>
+        <span class="tag blue">💧 水壶</span>
+        <span class="tag blue">🧦 运动袜</span>
+        <span class="tag blue">👕 透气运动服</span>
+      </div>
+      <p style="margin-top: 12px; font-size: 13px; color: var(--muted);">💡 建议提前5分钟到场，站在靠后的位置，方便观察前排同学的动作。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 2. 曲目结构 ===== -->
+<div id="tracks" class="section">
+  <p class="sec-title"><span class="dot"></span>一节课的结构</p>
+  <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">一节BC课由10首音乐驱动，每段音乐对应不同的格斗风格和强度。</p>
+
+  <div class="card">
+    <div class="track-item">
+      <div class="track-num">01</div>
+      <div class="track-info">
+        <div class="track-name">热身 Warm Up</div>
+        <div class="track-desc">慢节奏，熟悉基础步伐和出拳方向</div>
+      </div>
+      <span class="track-badge badge-warm">热身</span>
+    </div>
+    <div class="track-item">
+      <div class="track-num">02</div>
+      <div class="track-info">
+        <div class="track-name">拳击 Combat 1</div>
+        <div class="track-desc">以拳法为主，刺拳、交叉拳、勾拳登场</div>
+      </div>
+      <span class="track-badge badge-combat">拳击</span>
+    </div>
+    <div class="track-item">
+      <div class="track-num">03</div>
+      <div class="track-info">
+        <div class="track-name">空手道 Combat 2</div>
+        <div class="track-desc">空手道动作，节奏感强，肢体延展</div>
+      </div>
+      <span class="track-badge badge-combat">空手道</span>
+    </div>
+    <div class="track-item">
+      <div class="track-num">04</div>
+      <div class="track-info">
+        <div class="track-name">力量段 Power 1</div>
+        <div class="track-desc">强度升高，快速连击，心率冲顶</div>
+      </div>
+      <span class="track-badge badge-power">力量</span>
+    </div>
+    <div class="track-item">
+      <div class="track-num">05</div>
+      <div class="track-info">
+        <div class="track-name">泰拳 Combat 3</div>
+        <div class="track-desc">膝撞 + 肘击 + 低踢，腿部发力</div>
+      </div>
+      <span class="track-badge badge-muay">泰拳</span>
+    </div>
+    <div class="track-item">
+      <div class="track-num">06</div>
+      <div class="track-info">
+        <div class="track-name">太极 / 功夫</div>
+        <div class="track-desc">相对慢速，注重呼吸和身体控制</div>
+      </div>
+      <span class="track-badge badge-cool">功夫</span>
+    </div>
+    <div class="track-item">
+      <div class="track-num">07</div>
+      <div class="track-info">
+        <div class="track-name">力量段 Power 2</div>
+        <div class="track-desc">全课最高峰，全力爆发</div>
+      </div>
+      <span class="track-badge badge-power">力量</span>
+    </div>
+    <div class="track-item">
+      <div class="track-num">08</div>
+      <div class="track-info">
+        <div class="track-name">综合搏击</div>
+        <div class="track-desc">拳腿结合，多方向移动</div>
+      </div>
+      <span class="track-badge badge-combat">综合</span>
+    </div>
+    <div class="track-item">
+      <div class="track-num">09</div>
+      <div class="track-info">
+        <div class="track-name">核心训练 Muay Thai</div>
+        <div class="track-desc">地面核心强化，腹部燃烧</div>
+      </div>
+      <span class="track-badge badge-core">核心</span>
+    </div>
+    <div class="track-item">
+      <div class="track-num">10</div>
+      <div class="track-info">
+        <div class="track-name">冷身 Cool Down</div>
+        <div class="track-desc">拉伸放松，慢节奏，必须坚持到最后</div>
+      </div>
+      <span class="track-badge badge-cool">拉伸</span>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-box-title">💡 新手心态提示</div>
+    <p>前3次上课不用追求动作标准，<strong>跟着音乐节奏动起来</strong>比什么都重要。热身段（Track 01）非常关键，不要迟到！</p>
+  </div>
+</div>
+
+<!-- ===== 3. 基础动作 ===== -->
+<div id="moves" class="section">
+  <p class="sec-title"><span class="dot"></span>基础动作图解</p>
+  <p style="font-size: 13px; color: var(--muted); margin-bottom: 20px;">点击视频区域跳转搜索关键词，B站搜索即可找到教学视频。</p>
+
+  <!-- 拳法 -->
+  <div class="move-category">
+    <div class="cat-header">
+      <span class="cat-icon">👊</span>
+      <span class="cat-name">拳法 Punches</span>
+    </div>
+    <div class="move-grid">
+      <div class="move-card">
+        <div class="move-video-area" onclick="searchVideo('Body Combat 刺拳 Jab 教学')">
+          <div class="play-icon">▶</div>
+          <div class="video-hint">B站搜索:<br>BC 刺拳 Jab</div>
+        </div>
+        <div class="move-info">
+          <div class="move-name">刺拳 Jab</div>
+          <div class="move-tip">前手快速直击，手臂打直后立即收回</div>
+          <span class="move-key">快 · 轻</span>
+        </div>
+      </div>
+      <div class="move-card">
+        <div class="move-video-area" onclick="searchVideo('Body Combat 交叉拳 Cross 教学')">
+          <div class="play-icon">▶</div>
+          <div class="video-hint">B站搜索:<br>BC 交叉拳 Cross</div>
+        </div>
+        <div class="move-info">
+          <div class="move-name">交叉拳 Cross</div>
+          <div class="move-tip">后手旋转发力，带动腰部转动</div>
+          <span class="move-key">腰部发力</span>
+        </div>
+      </div>
+      <div class="move-card">
+        <div class="move-video-area" onclick="searchVideo('Body Combat 勾拳 Hook 教学')">
+          <div class="play-icon">▶</div>
+          <div class="video-hint">B站搜索:<br>BC 勾拳 Hook</div>
+        </div>
+        <div class="move-info">
+          <div class="move-name">勾拳 Hook</div>
+          <div class="move-tip">手肘与肩同高，横向弧形击出</div>
+          <span class="move-key">肘抬平</span>
+        </div>
+      </div>
+      <div class="move-card">
+        <div class="move-video-area" onclick="searchVideo('Body Combat 上钩拳 Uppercut 教学')">
+          <div class="play-icon">▶</div>
+          <div class="video-hint">B站搜索:<br>BC 上钩拳 Uppercut</div>
+        </div>
+        <div class="move-info">
+          <div class="move-name">上钩拳 Uppercut</div>
+          <div class="move-tip">从腰部向上发力，掌心朝向自己</div>
+          <span class="move-key">向上发力</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 腿法 -->
+  <div class="move-category">
+    <div class="cat-header">
+      <span class="cat-icon">🦵</span>
+      <span class="cat-name">腿法 Kicks</span>
+    </div>
+    <div class="move-grid">
+      <div class="move-card">
+        <div class="move-video-area" onclick="searchVideo('Body Combat 前踢 Front Kick 教学')">
+          <div class="play-icon">▶</div>
+          <div class="video-hint">B站搜索:<br>BC 前踢 Front Kick</div>
+        </div>
+        <div class="move-info">
+          <div class="move-name">前踢 Front Kick</div>
+          <div class="move-tip">抬膝再弹踢，脚尖勾起，用脚掌前推</div>
+          <span class="move-key">先抬膝</span>
+        </div>
+      </div>
+      <div class="move-card">
+        <div class="move-video-area" onclick="searchVideo('Body Combat 侧踢 Side Kick 教学')">
+          <div class="play-icon">▶</div>
+          <div class="video-hint">B站搜索:<br>BC 侧踢 Side Kick</div>
+        </div>
+        <div class="move-info">
+          <div class="move-name">侧踢 Side Kick</div>
+          <div class="move-tip">身体侧向，抬膝然后向侧方踹出</div>
+          <span class="move-key">侧身发力</span>
+        </div>
+      </div>
+      <div class="move-card">
+        <div class="move-video-area" onclick="searchVideo('Body Combat 后踢 Back Kick 教学')">
+          <div class="play-icon">▶</div>
+          <div class="video-hint">B站搜索:<br>BC 后踢 Back Kick</div>
+        </div>
+        <div class="move-info">
+          <div class="move-name">后踢 Back Kick</div>
+          <div class="move-tip">上身前倾，脚跟向后蹬出，收腹稳定</div>
+          <span class="move-key">前倾发力</span>
+        </div>
+      </div>
+      <div class="move-card">
+        <div class="move-video-area" onclick="searchVideo('Body Combat 膝撞 Knee Strike 泰拳 教学')">
+          <div class="play-icon">▶</div>
+          <div class="video-hint">B站搜索:<br>BC 膝撞 Knee Strike</div>
+        </div>
+        <div class="move-info">
+          <div class="move-name">膝撞 Knee Strike</div>
+          <div class="move-tip">双手下压，膝盖向上猛击，是泰拳动作</div>
+          <span class="move-key">泰拳特色</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 步伐 -->
+  <div class="move-category">
+    <div class="cat-header">
+      <span class="cat-icon">👣</span>
+      <span class="cat-name">步伐 Footwork</span>
+    </div>
+    <div class="move-grid">
+      <div class="move-card">
+        <div class="move-video-area" onclick="searchVideo('Body Combat 格斗步伐 Fighting Stance 入门')">
+          <div class="play-icon">▶</div>
+          <div class="video-hint">B站搜索:<br>BC 格斗站姿</div>
+        </div>
+        <div class="move-info">
+          <div class="move-name">格斗站姿</div>
+          <div class="move-tip">一脚前一脚后，膝盖微弯，双拳护脸</div>
+          <span class="move-key">基础姿势</span>
+        </div>
+      </div>
+      <div class="move-card">
+        <div class="move-video-area" onclick="searchVideo('Body Combat Shuffle Step 步伐移动 教学')">
+          <div class="play-icon">▶</div>
+          <div class="video-hint">B站搜索:<br>BC Shuffle 步伐</div>
+        </div>
+        <div class="move-info">
+          <div class="move-name">滑步 Shuffle</div>
+          <div class="move-tip">左右滑步移动，脚不要交叉，保持弹性</div>
+          <span class="move-key">保持弹性</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 4. 学习任务 ===== -->
+<div id="tasks" class="section">
+  <p class="sec-title"><span class="dot"></span>三次课打卡计划</p>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-label">
+      <span>完成进度</span>
+      <span id="progressText">0 / 12 项</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- 第一课 -->
+  <div class="task-block">
+    <div class="task-header">
+      <div class="task-num-badge n1">1</div>
+      <div class="task-header-text">
+        <div class="task-header-title">第一课：感受节奏</div>
+        <div class="task-header-sub">目标：动起来，不要求标准</div>
+      </div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text"><strong>提前到场</strong>，站在靠后位置，观察前排同学</div>
+      </div>
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text"><strong>完整上完热身</strong>（Track 01），感受格斗站姿</div>
+      </div>
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text">认出<strong>刺拳 Jab 和交叉拳 Cross</strong> 是哪两个动作</div>
+      </div>
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text">坚持到<strong>冷身拉伸（Track 10）</strong>结束再离开</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第二课 -->
+  <div class="task-block">
+    <div class="task-header">
+      <div class="task-num-badge n2">2</div>
+      <div class="task-header-text">
+        <div class="task-header-title">第二课：认识动作</div>
+        <div class="task-header-sub">目标：能叫出主要动作名称</div>
+      </div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text">课前复习<strong>4个拳法</strong>：Jab / Cross / Hook / Uppercut</div>
+      </div>
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text">课中<strong>尝试跟上 Track 04 力量段</strong>（哪怕只完成一半）</div>
+      </div>
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text">注意<strong>腰部旋转发力</strong>，出拳带腰不只用手臂</div>
+      </div>
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text">课后记录<strong>哪个 Track 最难跟上</strong>，下次重点练</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第三课 -->
+  <div class="task-block">
+    <div class="task-header">
+      <div class="task-num-badge n3">3</div>
+      <div class="task-header-text">
+        <div class="task-header-title">第三课：冲击完成度</div>
+        <div class="task-header-sub">目标：全程不断动，动作有发力感</div>
+      </div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text">站到<strong>第2-3排</strong>，离老师更近，看清动作细节</div>
+      </div>
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text">泰拳段（Track 05）<strong>认出膝撞动作</strong>并跟上节奏</div>
+      </div>
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text">全程<strong>保持发声</strong>（哈气），增强核心稳定和爆发力</div>
+      </div>
+      <div class="task-item">
+        <div class="checkbox" onclick="toggleCheck(this)"></div>
+        <div class="task-text">课后评估：<strong>是否决定买月卡继续上</strong>？😄</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 5. 避坑指南 ===== -->
+<div id="errors" class="section">
+  <p class="sec-title"><span class="dot"></span>新手常见错误</p>
+
+  <div class="error-card">
+    <div class="error-icon">😵</div>
+    <div class="error-content">
+      <div class="error-title">只用手臂出拳，没有腰部发力</div>
+      <div class="error-desc">拳击动作的力量来源是全身，尤其是腰部旋转。只靠手臂会又累又没感觉，还容易受伤。</div>
+      <div class="error-fix">
+        <span class="fix-label">✅ 修正</span>
+        <span class="fix-text">出 Cross 交叉拳时，想象"拧毛巾"，带动腰和脚跟旋转，力量从地面往上传。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-card">
+    <div class="error-icon">😮‍💨</div>
+    <div class="error-content">
+      <div class="error-title">憋气出拳</div>
+      <div class="error-desc">很多新手习惯憋气用力，但这会导致心率飙升、头晕，也无法维持整节课的强度。</div>
+      <div class="error-fix">
+        <span class="fix-label">✅ 修正</span>
+        <span class="fix-text">出拳时口腔呼气（发"哈"或"嘿"），吸气在动作间隙。跟着音乐节奏自然呼吸。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-card">
+    <div class="error-icon">🦵</div>
+    <div class="error-content">
+      <div class="error-title">踢腿时膝盖伸直</div>
+      <div class="error-desc">踢腿最后一刻猛然锁死膝关节，会对关节造成冲击伤害，尤其在 Track 04/07 高强度段。</div>
+      <div class="error-fix">
+        <span class="fix-label">✅ 修正</span>
+        <span class="fix-text">踢腿时留 10% 的弯曲，不要完全伸直锁死。腿是"弹出去"而不是"打直夹死"。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-card">
+    <div class="error-icon">🧍</div>
+    <div class="error-content">
+      <div class="error-title">站姿太"正"，双脚并排</div>
+      <div class="error-desc">普通站立出拳没有稳定基础，一旦节奏快就跟不上，移步也很别扭。</div>
+      <div class="error-fix">
+        <span class="fix-label">✅ 修正</span>
+        <span class="fix-text">始终保持格斗站姿：惯用手一侧腿在后，双脚前后分开约一肩宽，膝盖微弯，重心在双脚之间。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-card">
+    <div class="error-icon">⏰</div>
+    <div class="error-content">
+      <div class="error-title">Force 7 后中途离场，不拉伸</div>
+      <div class="error-desc">Track 07 是全课最累的段落，很多新手打完就溜了。但跳过拉伸（Track 10）是第二天酸痛爆表的主因。</div>
+      <div class="error-fix">
+        <span class="fix-label">✅ 修正</span>
+        <span class="fix-text">坚持到最后的冷身拉伸，每个部位拉伸 30 秒以上。这一段的投入产出比极高。</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 6. 学习资源 ===== -->
+<div id="resources" class="section">
+  <p class="sec-title"><span class="dot"></span>推荐学习资源</p>
+  <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">以下为推荐搜索关键词，点击后跳转到对应平台搜索页面。</p>
+
+  <a class="resource-item" href="https://search.bilibili.com/all?keyword=Body+Combat+入门+教学" target="_blank">
+    <div class="res-platform bili">📺</div>
+    <div class="res-info">
+      <div class="res-title">B站：动作分解视频</div>
+      <div class="res-keyword">搜索：Body Combat 入门 教学</div>
+    </div>
+    <div class="res-arrow">›</div>
+  </a>
+
+  <a class="resource-item" href="https://search.bilibili.com/all?keyword=Les+Mills+BODYCOMBAT+官方" target="_blank">
+    <div class="res-platform bili">📺</div>
+    <div class="res-info">
+      <div class="res-title">B站：Les Mills 官方合集</div>
+      <div class="res-keyword">搜索：Les Mills BODYCOMBAT 官方</div>
+    </div>
+    <div class="res-arrow">›</div>
+  </a>
+
+  <a class="resource-item" href="https://www.xiaohongshu.com/search_result?keyword=body+combat+入门&source=web_explore_feed" target="_blank">
+    <div class="res-platform xhs">📕</div>
+    <div class="res-info">
+      <div class="res-title">小红书：新手体验笔记</div>
+      <div class="res-keyword">搜索：body combat 入门 新手</div>
+    </div>
+    <div class="res-arrow">›</div>
+  </a>
+
+  <a class="resource-item" href="https://www.xiaohongshu.com/search_result?keyword=BC课+乐刻&source=web_explore_feed" target="_blank">
+    <div class="res-platform xhs">📕</div>
+    <div class="res-info">
+      <div class="res-title">小红书：乐刻 BC 课经验</div>
+      <div class="res-keyword">搜索：BC课 乐刻 经验</div>
+    </div>
+    <div class="res-arrow">›</div>
+  </a>
+
+  <a class="resource-item" href="https://www.lesmills.com/workouts/fitness-classes/bodycombat/" target="_blank">
+    <div class="res-platform lm">🥊</div>
+    <div class="res-info">
+      <div class="res-title">Les Mills 官网</div>
+      <div class="res-keyword">官方课程介绍 + 全球课程查询</div>
+    </div>
+    <div class="res-arrow">›</div>
+  </a>
+
+  <div class="tip-box">
+    <div class="tip-box-title">💡 最推荐的自学路径</div>
+    <p>
+      1. B站搜索 <strong>「BODYCOMBAT 零基础 动作教学」</strong>，找播放量高的视频<br><br>
+      2. 课前花 10 分钟看完<strong>刺拳 + 交叉拳 + 前踢</strong>的分解视频<br><br>
+      3. 上完课后去小红书搜同款帖子，看其他新手的感受，会很有共鸣 😄
+    </p>
+  </div>
+</div>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = document.querySelectorAll('.checkbox').length;
+    const done = document.querySelectorAll('.checkbox.checked').length;
+    document.getElementById('progressText').textContent = done + ' / ' + total + ' 项';
+    document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+  }
+
+  function searchVideo(keyword) {
+    const url = 'https://search.bilibili.com/all?keyword=' + encodeURIComponent(keyword);
+    window.open(url, '_blank');
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
